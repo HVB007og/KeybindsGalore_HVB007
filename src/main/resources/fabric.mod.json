@@ -37,11 +37,11 @@
       "keybindsgalore.mixins.json"
     ],
     "depends": {
-        "fabricloader": ">=0.19.3",
+        "fabricloader": ">=0.20.1",
         "minecraft": "~26.3",
         "java": ">=25",
-        "fabric-api": ">=0.161.0+26.3",
-        "cloth-config": ">=26.3.159"
+        "fabric-api": ">=0.166.2+26.3",
+        "cloth-config": ">=26.3.161"
     },
     "recommends": {
         "modmenu": ">=21.0.0"
