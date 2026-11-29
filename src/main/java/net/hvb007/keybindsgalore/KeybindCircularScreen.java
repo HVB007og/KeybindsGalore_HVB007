@@ -67,14 +67,21 @@ public class KeybindCircularScreen extends Screen {
         this.centreX = this.width / 2;
         this.centreY = this.height / 2;
         this.openedAtNanos = System.nanoTime();
+        recomputeLayout();
+    }
 
-        // PIE_MENU_MARGIN shrinks the available area, PIE_MENU_SCALE then takes a
-        // fraction of what is left, and CANCEL_ZONE_SCALE is a fraction of the pie.
-        // The option defaults were raised to the values this code previously
-        // hardcoded (0.8 and 0.2) so that wiring them up does not resize the pie.
+    private void recomputeLayout() {
         float available = Math.max(0, Math.min(this.width, this.height) / 2.0f - Configurations.PIE_MENU_MARGIN);
         this.maxRadius = available * Configurations.PIE_MENU_SCALE;
         this.cancelZoneRadius = maxRadius * Configurations.CANCEL_ZONE_SCALE;
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        this.centreX = this.width / 2;
+        this.centreY = this.height / 2;
+        recomputeLayout();
     }
 
     /**
@@ -98,6 +105,10 @@ public class KeybindCircularScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        if (!Minecraft.getInstance().isWindowActive() && !selection.isFinalized()) {
+            cancelAndClose();
+            return;
+        }
         if (Configurations.DARKENED_BACKGROUND) {
             this.renderBackground(context, mouseX, mouseY, delta);
         }

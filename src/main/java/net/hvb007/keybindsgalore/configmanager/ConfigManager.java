@@ -14,6 +14,8 @@ import net.hvb007.keybindsgalore.config.ConfigurationSnapshotCodec;
 
 import java.io.*;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,7 +93,7 @@ public class ConfigManager {
     public void readConfigFile() throws IOException {
         this.errorFlag = false;
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(this.configFile))) {
+        try (BufferedReader reader = Files.newBufferedReader(this.configFile.toPath(), StandardCharsets.UTF_8)) {
             ConfigurationDocument.ParseResult parsed = ConfigurationDocument.parse(reader.lines().toList());
             for (String error : parsed.errors()) {
                 KeybindsGalore.LOGGER.error(error);

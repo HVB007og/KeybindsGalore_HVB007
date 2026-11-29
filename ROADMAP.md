@@ -34,7 +34,9 @@ conflict to solve.** The mod's value is overwhelmingly about *modded* keybinds, 
 measurement should be taken with a real modpack loaded rather than vanilla. The report exists to
 make that cheap to do.
 
-**Three releases are published and human-verified in game.**
+**Three releases are published and human-verified in game.** Since then `1.9.0` and `1.9.1`
+have been published as **alpha** builds on Modrinth for both 26.3 Fabric and 26.3 NeoForge; they
+are built and unit-tested but not yet human-verified on every loader.
 
 | Branch | Target | Loader | Modrinth version | GitHub tag |
 |---|---|---|---|---|
@@ -269,10 +271,25 @@ This is where the mod stops being "a pie menu" and becomes a control centre.
 
 ### P1.2 Conflict Inspector
 
-- [ ] A screen that lists *every* conflict across all keys at once, not just the one
+- [x] A screen that lists *every* conflict across all keys at once, not just the one
       you happened to press
-- [ ] Show the resolved owner of each conflict and why it won
-- [ ] Jump from an inspector row straight into that key's resolution flow
+- [x] Show the resolved owner of each conflict and why it won. Each row names the winning
+      action and the reason (`direct priority`, `category priority`, or `no priority`)
+- [x] Jump from an inspector row straight into that key's resolution flow, by click or
+      Enter, reusing `KeybindManager.openConflictMenu`
+- [x] Scrolling for long lists (mouse wheel and arrow keys auto-reveal the highlight),
+      Escape to close, and screen-reader narration. The list reuses the shared
+      `ConflictSelectionModel`/`ConflictInputActions` navigation layer
+- [x] Entry point: an `Open Conflict Inspector` keybinding, **unbound by default** (bind it in
+      Options > Controls > Keybinds Galore), plus a discover hint in the config screen. Cloth
+      Config 26.3.159 has no button widget, so a config-screen button was not possible
+- [x] **Autonomously visually verified.** A dev harness (`tools/run-visual-check.ps1`) opens the
+      screen in a real client and sends a screenshot to a vision model. It confirmed the title,
+      the per-key rows (key name, actions, and `(no priority - opens a menu)` reason), the
+      highlight, the bottom hint, and the scrollbar, with no overlap, cut-off, or blank areas
+- [ ] **Not yet human-verified in game.** Nobody has opened the screen and *clicked a row* to
+      jump into resolution, nor tested it on a modpack where rows are numerous and action names
+      are long. Long action names can still overflow a row
 - [ ] **Its importance is confirmed by measurement, not assumption.** See P1.1b: vanilla has
       one real conflict, so on unmodded Minecraft there is nothing for an all-conflicts list to
       show. The Inspector earns its place on modded installs, where conflicts are spread across
@@ -390,11 +407,12 @@ This is where the mod stops being "a pie menu" and becomes a control centre.
 
 ### P1.6 Robustness of the selection flow
 
-- [ ] Reliable Escape and focus-loss cancellation. Losing window focus mid-selection
-      currently leaves ambiguous state
-- [ ] Resize-safe selectors: verify behaviour when the window changes size with the menu
-      open
-- [ ] Verify the selection flow at extreme GUI scales and with long action names
+- [x] Reliable Escape and focus-loss cancellation. Losing window focus mid-selection
+      now cancels and closes the menu instead of leaving ambiguous state
+- [x] Resize-safe selectors. Both menus recompute their layout when the window changes
+      size with the menu open
+- [ ] Verify the selection flow at extreme GUI scales and with long action names. Needs a
+      human in game; the code changes above are unit-testable only for geometry, not for feel
 
 ---
 

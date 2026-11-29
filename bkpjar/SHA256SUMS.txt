@@ -6,3 +6,11 @@ dbb24f47f2a3d9195a871ac18446c5469e4f1de246c32cd0aaa73dbcd7d2a4e1  1.8.0+26.3/key
 3dee6fa2b8f195ffd0b5634a5f60101bc0d1c94f8478bcb19cbc1de1951d984a  1.8.0+26.3/keybindsgalore-1.8.0+26.3-sources.jar
 1f9fc14bb38b95e2c62ea494f8b08697a602fb9370147532cc6f45bb389e276d  1.8.0+26.3-neoforge/keybindsgalore-1.8.0+26.3-neoforge.jar
 eeaa7c7fd11c04141a3d51eb318c042e2084ff18bb1f6d460f17df3f0b4879c9  1.8.0+26.3-neoforge/keybindsgalore-1.8.0+26.3-neoforge-sources.jar
+d2d7597043253e53b6afd3966e54189ebb3d9531af87128826017fc085d7f562  1.9.0+26.3/keybindsgalore-1.9.0+26.3.jar
+14ff8c9321476721d3fdd48930153128f132a9a88d435955eb952a1a1fa43de1  1.9.0+26.3/keybindsgalore-1.9.0+26.3-sources.jar
+e2e43e0dc55b178fb1285ca1b2638e29a9fb92da500fafa6d9cb33884d4df7f1  1.9.0+26.3-neoforge/keybindsgalore-1.9.0+26.3-neoforge.jar
+050428e0db74203c1b9b22c4259a6f6e9b871a5900fe04b7ba3b6fa49060fee4  1.9.0+26.3-neoforge/keybindsgalore-1.9.0+26.3-neoforge-sources.jar
+d19552eba76677efcfdb78708dab6a2e5ffd00940a349e5566a92eea1f5aa289  1.9.1+26.3/keybindsgalore-1.9.1+26.3.jar
+eee266f827ca322b6c2dc67bd6c3e4956ac5dd1e01cf32d92de23b5517e07a74  1.9.1+26.3/keybindsgalore-1.9.1+26.3-sources.jar
+cd037dd45614f9d1585f0bf59f62946392e81ca3f3cc51dd27f77eb7978abab6  1.9.1+26.3-neoforge/keybindsgalore-1.9.1+26.3-neoforge.jar
+bf8fdb0da7c43e31f79a2207f114922c1337488a9f868f8e90ebe5a0e01cd680  1.9.1+26.3-neoforge/keybindsgalore-1.9.1+26.3-neoforge-sources.jar

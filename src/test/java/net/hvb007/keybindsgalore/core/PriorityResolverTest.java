@@ -3,6 +3,7 @@ package net.hvb007.keybindsgalore.core;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -94,5 +95,56 @@ class PriorityResolverTest {
         );
 
         assertEquals(OptionalInt.empty(), result);
+    }
+
+    @Test
+    void detailedReasonIsDirectPriorityWhenPairMatches() {
+        List<PriorityCandidate> candidates = List.of(
+                new PriorityCandidate("category.action", "movement"),
+                new PriorityCandidate("key.jump", "movement")
+        );
+
+        Optional<Resolution> result = resolver.resolveDetailed(
+                candidates,
+                "key.keyboard.space",
+                List.of("KEY.JUMP:KEY.KEYBOARD.SPACE"),
+                List.of("movement")
+        );
+
+        assertEquals(Optional.of(new Resolution(1, ResolutionReason.DIRECT_PRIORITY)), result);
+    }
+
+    @Test
+    void detailedReasonIsCategoryPriorityOnFallback() {
+        List<PriorityCandidate> candidates = List.of(
+                new PriorityCandidate("first.action", "movement"),
+                new PriorityCandidate("second.action", "movement")
+        );
+
+        Optional<Resolution> result = resolver.resolveDetailed(
+                candidates,
+                "key.keyboard.w",
+                List.of(),
+                List.of("MOVEMENT")
+        );
+
+        assertEquals(Optional.of(new Resolution(0, ResolutionReason.CATEGORY_PRIORITY)), result);
+    }
+
+    @Test
+    void detailedResolutionIsEmptyWhenNothingMatches() {
+        List<PriorityCandidate> candidates = List.of(
+                new PriorityCandidate("first.action", "movement"),
+                new PriorityCandidate("second.action", "debug")
+        );
+
+        Optional<Resolution> result = resolver.resolveDetailed(
+                candidates,
+                "key.keyboard.w",
+                List.of("other.action:key.keyboard.w"),
+                List.of("other")
+        );
+
+        assertEquals(Optional.empty(), result);
     }
 }

@@ -65,6 +65,10 @@ public class KeybindSelectorScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+        if (!Minecraft.getInstance().isWindowActive() && !selection.isFinalized()) {
+            cancelAndClose();
+            return;
+        }
         renderBackground(ctx, mouseX, mouseY, delta);
         if (firstFrame) {
             calculateLayout(width / 2, height / 2);
@@ -345,6 +349,12 @@ public class KeybindSelectorScreen extends Screen {
             selection.cancel();
             SelectionActivationService.cancel(conflicts);
         }
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        firstFrame = true;
     }
 
     @Override

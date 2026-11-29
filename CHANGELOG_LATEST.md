@@ -1,10 +1,48 @@
 # Changelog
 
-## 1.9.0 - UNRELEASED
+## Unreleased
 
-Not yet published. Drafted so the changes are reviewable before the Modrinth and GitHub release.
-Every branch already carries the version number, but nothing has been uploaded. Verification status
-is recorded honestly at the bottom of this section.
+### Added
+
+- **Conflict Inspector.** A new screen listing every keybind conflict across all keys at once,
+  not just the one you happened to press. Each row names the key, its actions, the winning action,
+  and why it won (direct priority, category priority, or no priority). Click a row or press Enter
+  to jump straight into that key's resolution flow, and scroll long lists with the wheel or the
+  arrow keys. Opened with an `Open Conflict Inspector` keybinding, unbound by default (bind it in
+  Options > Controls > Keybinds Galore). Pure scroll math and the priority-reason logic are
+  unit-tested.
+
+## 1.9.1 - Minecraft 26.3 (Fabric + NeoForge)
+
+Published as an alpha on Modrinth; not yet a full release. Focus-loss cancellation, resize-safe
+selectors, and a config-encoding fix.
+
+### Added
+
+- **Focus-loss cancellation.** Losing window focus while a conflict menu is open now cancels and
+  closes it instead of leaving the selection in an ambiguous state.
+- **Resize-safe selectors.** Both the pie and the list menu recompute their layout when the window
+  is resized while a menu is open, instead of keeping a stale centre and radius.
+
+### Fixed
+
+- **Config and custom-data decoding (issue #19).** The properties file and the custom display-name
+  file are now read as UTF-8 rather than the platform default codepage, so accented and non-Latin
+  characters no longer corrupt on systems whose default encoding is not UTF-8.
+
+### Requirements
+
+- Minecraft 26.3
+- Fabric: Fabric Loader 0.19.3+, Fabric API 0.161.0+26.3+, Cloth Config 26.3.159+, ModMenu 21.0.0+
+  (optional)
+- NeoForge: NeoForge 26.3.0.26-beta+, Cloth Config 26.3.159+
+- Java 25+
+
+## 1.9.0 - Minecraft 26.3 (Fabric + NeoForge)
+
+Published as an alpha on Modrinth. Adds screen-reader narration, optional keyboard control, and a
+default priority for the permanent middle-mouse conflict. Verification status is recorded honestly
+at the bottom of this section.
 
 ### Added
 

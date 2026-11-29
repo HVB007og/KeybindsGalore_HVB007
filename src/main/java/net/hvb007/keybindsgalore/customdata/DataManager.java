@@ -4,8 +4,9 @@ import net.hvb007.keybindsgalore.KeybindsGalore;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Hashtable;
 
@@ -38,7 +39,7 @@ public class DataManager {
      */
     public void readDataFile() {
         this.hasCustomData = true;
-        try (BufferedReader fileReader = new BufferedReader(new FileReader(this.dataFile))) {
+        try (BufferedReader fileReader = Files.newBufferedReader(this.dataFile.toPath(), StandardCharsets.UTF_8)) {
             String line;
             String currentKeybind = null;
             while ((line = fileReader.readLine()) != null) {

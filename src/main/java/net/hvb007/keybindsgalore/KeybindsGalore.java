@@ -5,17 +5,19 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-  import net.minecraft.client.KeyMapping;
-  import net.minecraft.client.Minecraft;
-  import net.minecraft.client.NarratorStatus;
-  import net.minecraft.client.Options;
-  import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
+import net.minecraft.client.Options;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.player.LocalPlayer;
   import net.minecraft.ChatFormatting;
   import net.minecraft.network.chat.Component;
   import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -30,7 +32,9 @@ import net.hvb007.keybindsgalore.customdata.DataManager;
 import net.hvb007.keybindsgalore.integrations.minecraft.MinecraftBindingSource;
 import net.hvb007.keybindsgalore.input.minecraft.MinecraftConflictIndex;
 import net.hvb007.keybindsgalore.input.minecraft.PulseController;
+import net.hvb007.keybindsgalore.mixin.GameRendererAccessor;
 import net.hvb007.keybindsgalore.mixin.KeyMappingAccessor;
+import net.hvb007.keybindsgalore.ui.minecraft.ConflictInspectorScreen;
 
 public class KeybindsGalore implements ClientModInitializer {
     public static ConfigManager configManager;
@@ -52,6 +56,15 @@ public class KeybindsGalore implements ClientModInitializer {
     private static final InputOwnershipStateMachine INPUT_STATE = new InputOwnershipStateMachine();
     private static boolean minecraftSourceRegistered;
     private static boolean conflictsInitialized;
+
+    // Development-only autonomous visual check. Creating a file named keybindsgalore-dev-capture
+    // in the run directory makes the mod open the Conflict Inspector a few seconds after startup
+    // and write a screenshot to run/screenshots/, so a screenshot harness can verify the screen
+    // without a human binding a key. The marker file is never present during normal play.
+    private static final String DEV_CAPTURE_MARKER = "keybindsgalore-dev-capture";
+    private static boolean devInspectorOpened;
+    private static boolean devCaptureDone;
+    private static int devTicks;
 
     public static KeybindApi getApi() {
         return BINDING_REGISTRY;
@@ -79,6 +92,7 @@ public class KeybindsGalore implements ClientModInitializer {
     private static final PulseController PULSE_CONTROLLER = new PulseController();
 
     public static KeyMapping openCaptureKey;
+    public static KeyMapping openInspectorKey;
     private static InputConstants.Key captureCooldownKey;
     private static int captureCooldownTicks;
 
@@ -183,6 +197,12 @@ public class KeybindsGalore implements ClientModInitializer {
                 KeyMapping.Category.MISC
         ));
 
+        openInspectorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.keybindsgalore.open_inspector",
+                InputConstants.UNKNOWN.getValue(),
+                KeyMapping.Category.MISC
+        ));
+
         try {
             configManager = new ConfigManager("KeybindsGalore", FabricLoader.getInstance().getConfigDir(), "keybindsgalore.properties", Configurations.class, null);
             if (Configurations.DEBUG) {
@@ -212,11 +232,41 @@ public class KeybindsGalore implements ClientModInitializer {
                         }
                         openCaptureScreen();
                     }
+                    while (openInspectorKey.consumeClick()) {
+                        if (client.gui.screen() != null || openInspectorKey.isDown()) {
+                            continue;
+                        }
+                        client.gui.setScreen(new ConflictInspectorScreen(null));
+                    }
                 }
 
                 tickPulse();
                 if (captureCooldownTicks > 0) {
                     captureCooldownTicks--;
+                }
+
+                if (!devCaptureDone && new File(DEV_CAPTURE_MARKER).exists()) {
+                    if (!devInspectorOpened) {
+                        if (conflictsInitialized) {
+                            devTicks++;
+                            if (devTicks >= 200) {
+                                client.gui.setScreen(new ConflictInspectorScreen(null));
+                                devInspectorOpened = true;
+                                devTicks = 0;
+                                LOGGER.info("Dev capture: opened Conflict Inspector");
+                            }
+                        }
+                    } else {
+                        devTicks++;
+                        if (devTicks >= 40) {
+                            Screenshot.grab(client.gameDirectory,
+                                    ((GameRendererAccessor) client.gameRenderer).getMainRenderTarget(),
+                                    (java.util.function.Consumer<Component>) msg ->
+                                            LOGGER.info("Dev capture: screenshot saved: {}", msg.getString()));
+                            devCaptureDone = true;
+                            LOGGER.info("Dev capture: screenshot requested");
+                        }
+                    }
                 }
             });
         } catch (IOException ioe) {

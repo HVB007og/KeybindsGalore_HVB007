@@ -3,6 +3,8 @@ package net.hvb007.keybindsgalore;
 import net.hvb007.keybindsgalore.core.ConflictReport;
 import net.hvb007.keybindsgalore.core.PriorityCandidate;
 import net.hvb007.keybindsgalore.core.PriorityResolver;
+import net.hvb007.keybindsgalore.core.Resolution;
+import net.hvb007.keybindsgalore.core.ResolutionReason;
 import net.hvb007.keybindsgalore.input.minecraft.MinecraftBindingCatalog;
 import net.hvb007.keybindsgalore.input.minecraft.MinecraftConflictIndex;
 import net.hvb007.keybindsgalore.input.minecraft.MinecraftInputController;
@@ -19,7 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * Manages the detection and resolution of conflicting keybinds.
@@ -215,6 +217,18 @@ public class KeybindManager {
      * Determines which keybinding, if any, has priority for a given physical key.
      */
     public static KeyMapping getPriorityKey(InputConstants.Key key) {
+        PriorityResolution resolution = resolvePriority(key);
+        return resolution == null ? null : resolution.winner();
+    }
+
+    /**
+     * The winning binding for a physical key and why it won, or {@code null} when no priority
+     * settles the key. This is the data the conflict inspector shows per row.
+     */
+    public record PriorityResolution(KeyMapping winner, ResolutionReason reason) {
+    }
+
+    public static PriorityResolution resolvePriority(InputConstants.Key key) {
         if (!hasConflicts(key)) return null;
 
         List<KeyMapping> conflicts = getConflicts(key);
@@ -229,14 +243,16 @@ public class KeybindManager {
             ));
         }
 
-        OptionalInt resolvedIndex = PRIORITY_RESOLVER.resolve(
+        Optional<Resolution> resolution = PRIORITY_RESOLVER.resolveDetailed(
                 candidates,
                 key.getName(),
                 Configurations.PRIORITY_KEYBINDS,
                 Configurations.PRIORITY_CATEGORIES
         );
 
-        return resolvedIndex.isPresent() ? conflicts.get(resolvedIndex.getAsInt()) : null;
+        return resolution
+                .map(r -> new PriorityResolution(conflicts.get(r.index()), r.reason()))
+                .orElse(null);
     }
 
     /**

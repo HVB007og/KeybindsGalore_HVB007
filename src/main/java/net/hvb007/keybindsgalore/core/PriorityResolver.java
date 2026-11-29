@@ -2,6 +2,7 @@ package net.hvb007.keybindsgalore.core;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 public final class PriorityResolver {
@@ -10,8 +11,22 @@ public final class PriorityResolver {
             String physicalKeyName,
             Collection<String> directPriorities,
             Collection<String> priorityCategories) {
+        Optional<Resolution> resolution = resolveDetailed(candidates, physicalKeyName, directPriorities, priorityCategories);
+        return resolution.map(r -> OptionalInt.of(r.index())).orElseGet(OptionalInt::empty);
+    }
+
+    /**
+     * Like {@link #resolve}, but also reports why the winner won. A direct priority always beats a
+     * category priority, so the loop short-circuits on the first direct match and only falls back to
+     * the first category match otherwise.
+     */
+    public Optional<Resolution> resolveDetailed(
+            List<PriorityCandidate> candidates,
+            String physicalKeyName,
+            Collection<String> directPriorities,
+            Collection<String> priorityCategories) {
         if (candidates == null || candidates.isEmpty()) {
-            return OptionalInt.empty();
+            return Optional.empty();
         }
 
         Integer categoryIndex = null;
@@ -19,7 +34,7 @@ public final class PriorityResolver {
             PriorityCandidate candidate = candidates.get(index);
             String directPair = candidate.actionId() + ":" + physicalKeyName;
             if (containsIgnoreCase(directPriorities, directPair)) {
-                return OptionalInt.of(index);
+                return Optional.of(new Resolution(index, ResolutionReason.DIRECT_PRIORITY));
             }
 
             if (categoryIndex == null && matchesCategory(priorityCategories, candidate)) {
@@ -27,7 +42,9 @@ public final class PriorityResolver {
             }
         }
 
-        return categoryIndex == null ? OptionalInt.empty() : OptionalInt.of(categoryIndex);
+        return categoryIndex == null
+                ? Optional.empty()
+                : Optional.of(new Resolution(categoryIndex, ResolutionReason.CATEGORY_PRIORITY));
     }
 
     private boolean matchesCategory(Collection<String> values, PriorityCandidate candidate) {

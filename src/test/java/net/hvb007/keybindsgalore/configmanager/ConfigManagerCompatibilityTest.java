@@ -46,4 +46,27 @@ class ConfigManagerCompatibilityTest {
             Configurations.apply(original);
         }
     }
+
+    @Test
+    void readsConfigurationAsUtf8OnNonDefaultCharsetSystems() throws Exception {
+        ConfigurationSnapshot original = Configurations.snapshot();
+        Path file = temporaryDirectory.resolve("keybindsgalore.properties");
+        Files.writeString(file, "FILTERED_CATEGORY_KEYS=[调试]\nCIRCLE_VERTICES=7\n", StandardCharsets.UTF_8);
+
+        try {
+            ConfigManager manager = new ConfigManager(
+                    "test",
+                    temporaryDirectory,
+                    "keybindsgalore.properties",
+                    Configurations.class,
+                    null
+            );
+
+            assertFalse(manager.errorFlag);
+            assertEquals(7, Configurations.CIRCLE_VERTICES);
+            assertEquals(List.of("调试"), Configurations.FILTERED_CATEGORY_KEYS);
+        } finally {
+            Configurations.apply(original);
+        }
+    }
 }

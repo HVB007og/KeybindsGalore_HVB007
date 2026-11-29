@@ -81,6 +81,9 @@ public class ConfigScreenBuilder {
                 .setTooltip(Component.translatable("option.keybindsgalore.darkened_background_strength.tooltip"))
                 .setSaveConsumer(v -> Configurations.DARKENED_BACKGROUND_STRENGTH = v)
                 .build());
+
+        general.addEntry(eb.startTextDescription(Component.translatable("text.keybindsgalore.inspector.discover"))
+                .build());
     }
 
     private static void addBehavior(ConfigEntryBuilder eb, ConfigCategory behavior) {
