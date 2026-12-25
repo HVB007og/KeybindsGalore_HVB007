@@ -127,8 +127,10 @@ answered**; the answers are in the right-hand column and the work has been done.
   `26.3.0.26-beta`, because NeoForge publishes 26.3 only as beta. It was based on the **26.3
   Fabric** branch, not the 26.2 NeoForge branch, so the SDL3 and `renderpearl` work carried over
   unchanged and only the loader surface needed porting. `RingRenderer` needed no edits at all.
-- **Harness:** not built. It would need a real Minecraft input simulation, and the only
-  practical route is a test mod rather than a plain JUnit test.
+- **Harness:** built as `tools/verify.ps1`. It launches the client into a test world, sends a real K
+  key press through the operating system, saves named screenshots, checks their on-screen text with
+  Windows OCR, and scans the game log. It covers crashes, mod or mixin errors, and the presence of
+  expected text. It does not judge how the UI looks or feels, and that still needs a human.
 
 ## What the NeoForge 26.2 port actually cost
 

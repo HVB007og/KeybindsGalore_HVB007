@@ -15,22 +15,29 @@ Prompts are additive. If you need two at once, say so explicitly, e.g. *"Follow
 
 ## Before anything else
 
-Every prompt assumes the assistant has read these three files. If the assistant has not,
-the prompt tells it to read them first:
+Start with [docs/GAMEPLAN.md](../docs/GAMEPLAN.md). It is the procedure every prompt assumes, and it
+links to the rest. The tracked documents are the source of truth; the prompts here are *how to do a
+job*, not *what is true*.
 
 | File | What it holds |
 |---|---|
-| `AGENTS.md` | Durable technical facts, runtime invariants, architecture, hard-won traps |
+| `CONTRIBUTING.md` | Entry point: where everything is, branch rules, what never to commit |
+| `docs/GAMEPLAN.md` | The procedure, phase by phase, with checkpoints and decisions for the owner |
+| `docs/ARCHITECTURE.md` | Code map, layer rules, and the runtime invariants |
+| `docs/TESTING.md` | The four test layers and how to run `tools/verify.ps1` |
+| `docs/CONFIGURATION.md` | How configuration options are added and retired |
 | `ROADMAP.md` | What is planned and not yet done |
-| `AUTONOMOUS_PLAN.md` | The 26.3 and NeoForge work, with honest status |
 
-Those are the source of truth. The prompts here are *how to do a job*, not *what is true*.
+**Older prompts mention `AGENTS.md`.** That file is the owner's local memory. It is not in the
+repository and may not exist in your checkout. Read the table above where a prompt names it:
+the runtime invariants are in `docs/ARCHITECTURE.md`, the build and style rules are in
+`CONTRIBUTING.md`, and the procedure is in `docs/GAMEPLAN.md`.
 
 **Do not cherry-pick release commits between loader branches.** A cherry-pick that touched
 `gradle.properties` or `fabric.mod.json` tried to set the 26.3 version string on the 26.2
 NeoForge branch. The conflict warning caught it, but the safe rule is to copy only the
-loader-agnostic files (`prompts/`, `ROADMAP.md`, `AGENTS.md`) and hand-write anything that
-names a Minecraft or loader version.
+loader-agnostic files (`prompts/`, `docs/`, `ROADMAP.md`, `CONTRIBUTING.md`) and hand-write anything
+that names a Minecraft or loader version.
 
 ## The prompts
 

@@ -112,7 +112,12 @@ cd KeybindsGalore_HVB007
 Requires a Java 25 JDK. The output jar lands in `build/libs`. `.\gradlew.bat runClient` launches
 a development client, and `.\gradlew.bat test` runs the unit tests, which cover the conflict
 rules, priority resolution, pie geometry, configuration parsing and migration, and the public
-API. Input handling that needs a running Minecraft is verified manually.
+API. `.\tools\verify.ps1` runs those tests, then launches the game into a test world, presses K,
+captures the main screens, and checks their on-screen text and the game log. It is a Windows-only
+developer tool. It does not judge appearance or feel, which still needs a person to play the game.
+
+To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). It explains the branches, the checks, and what
+must never be committed.
 
 Branches are named `recovery/<minecraft>-<loader>`, for example `recovery/26.3-fabric` or
 `recovery/26.3-neoforge`.

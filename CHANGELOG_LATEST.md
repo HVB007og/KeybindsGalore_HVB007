@@ -12,6 +12,21 @@
   Options > Controls > Keybinds Galore). Pure scroll math and the priority-reason logic are
   unit-tested.
 
+### Fixed
+
+- The chat messages confirming a priority was set or removed showed raw translation keys such as
+  `text.keybindsgalore.action_prioritized` instead of text. They now read normally. Found by the new
+  translation-key test.
+
+### Development
+
+- `tools/verify.ps1` runs the whole verification in one command: the build and unit tests, then an
+  in-game stage that loads a test world, presses K with real keyboard input, and checks screenshots of
+  the key-capture screen, Conflict Inspector, pie menu, and list menu for their on-screen text. It
+  also scans the game log for mod or mixin errors. The report is written to `build/verify/report.md`.
+- Unit tests now check that `en_us.json` parses and that every translation key used in the source
+  exists in it.
+
 ## 1.9.1 - Minecraft 26.3 (Fabric + NeoForge)
 
 Published as an alpha on Modrinth; not yet a full release. Focus-loss cancellation, resize-safe

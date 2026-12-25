@@ -1,7 +1,8 @@
 # KeybindsGalore — Roadmap and TODO
 
-Single source of truth for planned work. `AGENTS.md` holds durable technical facts and
-invariants; this file holds what is *not yet done*. Update it when work lands.
+Single source of truth for planned work. `docs/ARCHITECTURE.md` holds durable technical facts and
+invariants, and `docs/GAMEPLAN.md` holds the procedure for doing the work. This file holds what is
+*not yet done*. Update it when work lands.
 
 Status legend: `[ ]` open · `[~]` in progress · `[x]` done · `[-]` deliberately dropped
 
@@ -40,19 +41,23 @@ are built and unit-tested but not yet human-verified on every loader.
 
 | Branch | Target | Loader | Modrinth version | GitHub tag |
 |---|---|---|---|---|
-| `master` | 26.3 | Fabric | `1.8.0` | same as `recovery/26.3-fabric` |
+| `master` | 26.3 | Fabric | `1.9.1` (alpha) | `keybindsgalore-1.9.1+26.3` (not yet tagged) |
 | `recovery/26.2` | 26.2 | Fabric | `1.8.0` | `keybindsgalore-1.8.0+26.2` |
 | `recovery/26.2-neoforge` | 26.2 | NeoForge | `1.8.0` | `keybindsgalore-1.8.0+26.2-neoforge` |
 | `recovery/26.3-fabric` | 26.3 | Fabric | `1.8.0` | `keybindsgalore-1.8.0+26.3` |
 | `recovery/26.3-neoforge` | 26.3 | NeoForge | `1.8.0` | `keybindsgalore-1.8.0+26.3-neoforge` |
+
+The `master` row is the working tree as of the latest session. The `1.9.1` alpha entries were
+published to Modrinth according to `CHANGELOG_LATEST.md`; that Modrinth state was not re-checked
+when this table was corrected.
 
 `master` is the default branch and tracks the 26.3 Fabric build, so cloning the repository gives
 something that compiles. Its README is deliberately version-free and points at Modrinth for the
 version matrix; do not add a version or branch table to it.
 
 Modrinth project `l6y7RMn7`. All four entries are published and `listed`, each carrying the mod
-jar plus a sources jar, every file verified by downloading it back and comparing digests. 45
-unit tests pass on every branch.
+jar plus a sources jar, every file verified by downloading it back and comparing digests. 86
+unit tests pass on `master` and include a translation-key check.
 
 **Every combination is human-verified in game**: pie menu, list menu, K-key priority capture,
 priority resolution, and the config screen, on 26.2 Fabric, 26.2 NeoForge, 26.3 Fabric, and 26.3
@@ -77,7 +82,7 @@ Modrinth project page, all four done:
       actions share a key, choose the one you meant."*
 - [x] The 26.3 Fabric Modrinth version's primary-file flag fixed. The version was recreated with
       `primary_file` set at creation, giving it a new id, and the changelog was carried over
-      byte-for-byte. Ids are recorded in `AGENTS.md`.
+      byte-for-byte. The Modrinth ids are kept with the owner's release notes, outside this repository.
 
 **On reading a live Modrinth or GitHub page: always bypass the cache.** Every GET to
 `api.modrinth.com/v2/project/{id}` can return a cached body, and a stale one led to reporting
@@ -455,10 +460,17 @@ This is where the mod stops being "a pie menu" and becomes a control centre.
 
 ### P2.4 Testing depth
 
-- [ ] `fabric-loader-junit` for real Minecraft input simulation. **Currently skipped
-      deliberately** — it is slow, fragile, and breaks on Minecraft updates, and the
-      extract-pure-logic-then-test-manually approach already works
-- [ ] Revisit only if input regressions become frequent enough to justify the upkeep
+- [x] **Automated in-game verification.** `tools/verify.ps1` runs the build and 86 unit tests,
+      launches the client into a test world, presses K with real keyboard input, saves named
+      screenshots of the key-capture screen, Conflict Inspector, pie menu, and list menu, checks
+      each one with Windows OCR for the translated text and with pixel statistics for blank frames,
+      and scans the game log for mod or mixin errors. Scenarios are in `tools/scenarios.json`.
+      Results go to `build/verify/report.md`. It needs no API key. Vision model review is optional
+      through `tools/analyze-screenshot.ps1` and needs `KBG_VISION_KEY`.
+- [ ] Not yet automated, still needs a human: held-key timing, rebinding in the Controls screen,
+      multiplayer join refresh, ModMenu save, and anything about how the UI *feels*
+- [ ] `fabric-loader-junit` for real Minecraft input simulation. Still skipped: the harness above
+      covers the screens and the K path without it, and it is the cheaper route for this project
 - [ ] 9 of 9 popular client Fabric mods have no automated tests at all
 
 ### P2.5 Ongoing
