@@ -55,7 +55,10 @@ public class KeybindCircularScreen extends Screen {
     public KeybindCircularScreen(InputConstants.Key key) {
         super(Component.empty());
         this.conflictedKey = key;
-        this.conflicts.addAll(KeybindManager.getConflicts(key));
+        List<KeyMapping> found = KeybindManager.getConflicts(key);
+        if (found != null) {
+            this.conflicts.addAll(found);
+        }
         this.presentation = new ConflictActionPresentation(this.conflicts, customDataManager);
         this.selection = new ConflictSelectionModel<>(this.conflicts);
         this.input = new ConflictInputActions(this.selection);

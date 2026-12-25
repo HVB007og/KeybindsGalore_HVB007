@@ -145,7 +145,7 @@ public class ConflictInspectorScreen extends Screen {
         int x = LIST_LEFT + 8;
         int y = top + ROW_PADDING;
 
-        String keyName = Component.translatable(row.key().getName()).getString();
+        String keyName = keyLabel(row.key());
         String header = keyName + "  " + reasonText(row);
         int headerColor = selected ? KEY_COLOR : TEXT_COLOR;
         context.text(font, header, x, y, headerColor, true);
@@ -159,6 +159,11 @@ public class ConflictInspectorScreen extends Screen {
             context.text(font, line, x + ACTION_INDENT, y, color, true);
             y += font.lineHeight;
         }
+    }
+
+    private static String keyLabel(InputConstants.Key key) {
+        String name = key.getDisplayName().getString();
+        return name.isBlank() ? Component.translatable("text.keybindsgalore.unnamed_key").getString() : name;
     }
 
     private String reasonText(Row row) {
@@ -273,7 +278,7 @@ public class ConflictInspectorScreen extends Screen {
         int index = selection.selectedIndex();
         if (index >= 0 && index < rows.size()) {
             Row row = rows.get(index);
-            String keyName = Component.translatable(row.key().getName()).getString();
+            String keyName = keyLabel(row.key());
             output.add(NarratedElementType.HINT, Component.translatable(
                     "narration.keybindsgalore.inspector_row", keyName, index + 1, rows.size()));
         }

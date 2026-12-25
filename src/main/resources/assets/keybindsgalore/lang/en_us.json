@@ -9,6 +9,7 @@
   "text.keybindsgalore.capture_instruction": "Press a key to see its conflicts and set a priority.",
   "text.keybindsgalore.action_prioritized": "%s will now always run when %s is pressed.",
   "text.keybindsgalore.priority_removed": "Priority removed for %s.",
+  "text.keybindsgalore.unnamed_key": "Unnamed key",
   "button.keybindsgalore.remove_priority": "Remove Priority",
   "button.keybindsgalore.save": "Save",
 

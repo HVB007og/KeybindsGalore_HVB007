@@ -16,16 +16,40 @@
     {
       "name": "pie-menu",
       "kind": "pie",
-      "description": "The pie selector draws for a contested key and shows its conflicting actions.",
+      "description": "The pie selector draws for the first real conflicting key and shows its conflicting actions.",
       "expectKeys": [],
       "expectText": ["Profiling Chart", "Hotbar Slot 1"]
     },
     {
       "name": "list-menu",
       "kind": "list",
-      "description": "The list selector draws for a contested key and shows its conflicting actions.",
+      "description": "The list selector draws for the first real conflicting key and shows its conflicting actions.",
       "expectKeys": [],
       "expectText": ["Profiling Chart", "Hotbar Slot 1"]
+    },
+    {
+      "name": "sweep-pie",
+      "kind": "sweep-pie",
+      "limit": 6,
+      "description": "Every real conflicting key, one pie each. Each step checks its own action labels."
+    },
+    {
+      "name": "sweep-list",
+      "kind": "sweep-list",
+      "limit": 6,
+      "description": "Every real conflicting key, one list each. Each step checks its own action labels."
+    },
+    {
+      "name": "stress-pie",
+      "kind": "stress-pie",
+      "limit": 6,
+      "description": "Synthetic conflicts with 2 to 8 actions, including very long action names, in the pie. Finds label overflow and overlap."
+    },
+    {
+      "name": "stress-list",
+      "kind": "stress-list",
+      "limit": 6,
+      "description": "Synthetic conflicts with 2 to 8 actions, including very long action names, in the list. Finds row overflow."
     }
   ]
 }
