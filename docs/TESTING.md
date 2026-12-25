@@ -55,7 +55,13 @@ Scenario kinds:
 A step that throws is recorded as FAIL and the run continues. The game log scan then fails on the logged
 error, so a crash is still reported.
 
-Each screenshot is checked three ways:
+Each screenshot is checked four ways. The vision review is the main layout check. OCR only confirms
+words are present, and cannot tell that a label runs past its box.
+
+- **Vision review.** The screenshot, the screen type, and the expected labels go to a vision model through
+  the OpenCode CLI that is already signed in (`tools/lib/Review.ps1`). The model must answer with JSON
+  listing any layout defects. A defect fails the step. A reply the harness cannot parse also fails the
+  step, so an unreadable review is never counted as a pass. No separate API key is needed.
 
 - **Every action label the key should show.** The harness writes the labels to
   `run/keybindsgalore-dev-scenarios.manifest`. Each label must be found on screen.
@@ -77,7 +83,8 @@ Client output is in `build/verify/runclient.log` and the game's own log is `run/
 | `-SkipBuild` | run only the in-game stage, reusing the last build |
 | `-SkipRuntime` | run only the build |
 | `-SkipKeyInput` | drop the K press. Use this when the laptop must stay free, because the key step needs the game in the foreground |
-| `-Vision` | also ask a vision model to describe each screenshot. Needs `KBG_VISION_KEY`. Optional |
+| `-SkipReview` | skip the vision model review of each screenshot. Faster, but layout defects are then not caught |
+| `-ReviewModel` | the model that reviews screenshots. Default `opencode-go/kimi-k3.1-pro-fast` |
 | `-WorldName`, `-WorldTemplate` | change the world the run loads. The default is a copy of `New World (1)` |
 
 Exit code 0 means every stage passed. Anything else means read `build/verify/report.md` first.

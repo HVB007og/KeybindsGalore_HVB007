@@ -20,7 +20,8 @@
 param(
     [switch]$SkipBuild,
     [switch]$SkipRuntime,
-    [switch]$Vision,
+    [switch]$SkipReview,
+    [string]$ReviewModel = "opencode-go/kimi-k3.1-pro-fast",
     [switch]$SkipKeyInput,
     [string]$WorldName = "KBG Test World",
     [string]$WorldTemplate = "New World (1)",
@@ -34,6 +35,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $repo
 . "$PSScriptRoot\lib\Visual.ps1"
 . "$PSScriptRoot\lib\Input.ps1"
+. "$PSScriptRoot\lib\Review.ps1"
 
 $env:JAVA_HOME = $JavaHome
 $env:Path = "$JavaHome\bin;$env:Path"
@@ -172,7 +174,7 @@ if (-not $SkipRuntime) {
         if ($null -eq $scenario) {
             $scenario = $spec.scenarios | Where-Object { $r.name.StartsWith("$($_.name)-") } | Sort-Object { $_.name.Length } -Descending | Select-Object -First 1
         }
-        $row = [ordered]@{ name = $r.name; status = "FAIL"; detail = ""; key = ""; missingLabels = @(); rawKeyVisible = $false; stdDev = $null; ocr = "" }
+        $row = [ordered]@{ name = $r.name; status = "FAIL"; detail = ""; key = ""; missingLabels = @(); rawKeyVisible = $false; stdDev = $null; ocr = ""; review = $null; reviewProblems = @(); shot = "" }
         if ($manifest.ContainsKey($r.name)) { $row.key = $manifest[$r.name].key }
         if ($r.status -ne 'PASS') {
             $row.detail = $r.detail
@@ -215,12 +217,21 @@ if (-not $SkipRuntime) {
                 $row.detail = $problems -join "; "
             }
         }
+        $shotFile = Join-Path $run "screenshots\$($r.name).png"
+        if (-not $SkipReview -and (Test-Path -LiteralPath $shotFile)) {
+            $expected = if ($manifest.ContainsKey($r.name)) { $manifest[$r.name].labels } else { @() }
+            $kind = if ($null -ne $scenario) { $scenario.kind } else { "step" }
+            $row.shot = $shotFile
+            $row.review = Invoke-VisualReview -ImagePath $shotFile -StepKind $kind -ExpectedLabels $expected -Model $ReviewModel
+            $row.reviewProblems = @($row.review.problems)
+            if (-not $row.review.ok) {
+                $row.status = "FAIL"
+                $row.detail = (@($row.detail) + @("visual review: " + ($row.review.problems -join ", ")) | Where-Object { $_ }) -join "; "
+            }
+        }
         if ($row.status -ne "PASS") { Add-Finding "step $($r.name): $($row.detail)" }
         Write-Host ("  {0,-30} {1}  {2}" -f $r.name, $row.status, $row.detail)
         $stepRows.Add([pscustomobject]$row) | Out-Null
-        if ($Vision -and $row.status -eq "PASS") {
-            & "$PSScriptRoot\analyze-screenshot.ps1" -Path $row.detail | Out-Null
-        }
     }
     $stages["scenarios"] = if (($stepRows | Where-Object { $_.status -ne "PASS" }).Count -eq 0 -and $reported.Count -gt 0) { "PASS" } else { "FAIL" }
     if ($SkipKeyInput -and $stages["scenarios"] -eq "PASS") { $stages["scenarios"] = "PASS (key step skipped)" }
@@ -256,12 +267,28 @@ if ($stepRows.Count -gt 0) {
     $passed = @($stepRows | Where-Object { $_.status -eq "PASS" }).Count
     [void]$report.AppendLine("## Steps: $passed of $($stepRows.Count) passed")
     [void]$report.AppendLine("")
-    [void]$report.AppendLine("| Step | Key | Result | Brightness | Missing labels | Raw key | Detail |")
-    [void]$report.AppendLine("|---|---|---|---|---|---|---|")
+    [void]$report.AppendLine("Visual review model: ``$ReviewModel``$(if ($SkipReview) { ' (skipped)' } else { '' })")
+    [void]$report.AppendLine("")
+    [void]$report.AppendLine("| Step | Key | Result | Brightness | Missing labels | Raw key | Visual review | Detail |")
+    [void]$report.AppendLine("|---|---|---|---|---|---|---|---|")
     foreach ($row in $stepRows) {
         $missing = if ($row.missingLabels.Count -gt 0) { ($row.missingLabels | ForEach-Object { $_ -replace '\|', '/' }) -join "; " } else { "" }
         $detail = if ($row.status -eq "PASS") { "" } else { $row.detail -replace '\|', '/' }
-        [void]$report.AppendLine("| $($row.name) | $($row.key) | $($row.status) | $($row.stdDev) | $missing | $($row.rawKeyVisible) | $detail |")
+        $visual = if ($null -eq $row.review) { "not run" } elseif ($row.review.ok) { "ok" } else { "defect" }
+        [void]$report.AppendLine("| $($row.name) | $($row.key) | $($row.status) | $($row.stdDev) | $missing | $($row.rawKeyVisible) | $visual | $detail |")
+    }
+    $reviewed = @($stepRows | Where-Object { $null -ne $_.review })
+    if ($reviewed.Count -gt 0) {
+        [void]$report.AppendLine("")
+        [void]$report.AppendLine("## Visual review")
+        [void]$report.AppendLine("")
+        foreach ($row in $reviewed) {
+            [void]$report.AppendLine("### $($row.name): $(if ($row.review.ok) { 'ok' } else { 'defect' })")
+            [void]$report.AppendLine("")
+            foreach ($p in $row.review.problems) { [void]$report.AppendLine("- problem: $p") }
+            if ($row.review.labelsVisible.Count -gt 0) { [void]$report.AppendLine("- labels read in full: " + ($row.review.labelsVisible -join "; ")) }
+            [void]$report.AppendLine("")
+        }
     }
     [void]$report.AppendLine("")
     [void]$report.AppendLine("## OCR text per step")
