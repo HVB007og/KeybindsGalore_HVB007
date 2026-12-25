@@ -19,6 +19,11 @@ repositories {
 
 loom {
 	runs {
+		client {
+			if (project.hasProperty("kbgQuickPlay")) {
+				programArgs "--quickPlaySingleplayer", project.property("kbgQuickPlay")
+			}
+		}
 		datagen {
 			inherit server
 			name "Data Generation"

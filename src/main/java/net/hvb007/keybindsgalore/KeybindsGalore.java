@@ -9,7 +9,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.Options;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.LocalPlayer;
   import net.minecraft.ChatFormatting;
   import net.minecraft.network.chat.Component;
@@ -32,7 +31,7 @@ import net.hvb007.keybindsgalore.customdata.DataManager;
 import net.hvb007.keybindsgalore.integrations.minecraft.MinecraftBindingSource;
 import net.hvb007.keybindsgalore.input.minecraft.MinecraftConflictIndex;
 import net.hvb007.keybindsgalore.input.minecraft.PulseController;
-import net.hvb007.keybindsgalore.mixin.GameRendererAccessor;
+import net.hvb007.keybindsgalore.devtools.DevScenarioRunner;
 import net.hvb007.keybindsgalore.mixin.KeyMappingAccessor;
 import net.hvb007.keybindsgalore.ui.minecraft.ConflictInspectorScreen;
 
@@ -56,15 +55,6 @@ public class KeybindsGalore implements ClientModInitializer {
     private static final InputOwnershipStateMachine INPUT_STATE = new InputOwnershipStateMachine();
     private static boolean minecraftSourceRegistered;
     private static boolean conflictsInitialized;
-
-    // Development-only autonomous visual check. Creating a file named keybindsgalore-dev-capture
-    // in the run directory makes the mod open the Conflict Inspector a few seconds after startup
-    // and write a screenshot to run/screenshots/, so a screenshot harness can verify the screen
-    // without a human binding a key. The marker file is never present during normal play.
-    private static final String DEV_CAPTURE_MARKER = "keybindsgalore-dev-capture";
-    private static boolean devInspectorOpened;
-    private static boolean devCaptureDone;
-    private static int devTicks;
 
     public static KeybindApi getApi() {
         return BINDING_REGISTRY;
@@ -245,29 +235,7 @@ public class KeybindsGalore implements ClientModInitializer {
                     captureCooldownTicks--;
                 }
 
-                if (!devCaptureDone && new File(DEV_CAPTURE_MARKER).exists()) {
-                    if (!devInspectorOpened) {
-                        if (conflictsInitialized) {
-                            devTicks++;
-                            if (devTicks >= 200) {
-                                client.gui.setScreen(new ConflictInspectorScreen(null));
-                                devInspectorOpened = true;
-                                devTicks = 0;
-                                LOGGER.info("Dev capture: opened Conflict Inspector");
-                            }
-                        }
-                    } else {
-                        devTicks++;
-                        if (devTicks >= 40) {
-                            Screenshot.grab(client.gameDirectory,
-                                    ((GameRendererAccessor) client.gameRenderer).getMainRenderTarget(),
-                                    (java.util.function.Consumer<Component>) msg ->
-                                            LOGGER.info("Dev capture: screenshot saved: {}", msg.getString()));
-                            devCaptureDone = true;
-                            LOGGER.info("Dev capture: screenshot requested");
-                        }
-                    }
-                }
+                DevScenarioRunner.tick(client, conflictsInitialized);
             });
         } catch (IOException ioe) {
             LOGGER.error("Failed to read config file on init!", ioe);

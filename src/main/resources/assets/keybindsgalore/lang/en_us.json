@@ -7,6 +7,8 @@
   "title.keybindsgalore.config": "Keybinds Galore Configuration",
   "text.keybindsgalore.press_any_key": "Press any key or click any mouse button...",
   "text.keybindsgalore.capture_instruction": "Press a key to see its conflicts and set a priority.",
+  "text.keybindsgalore.action_prioritized": "%s will now always run when %s is pressed.",
+  "text.keybindsgalore.priority_removed": "Priority removed for %s.",
   "button.keybindsgalore.remove_priority": "Remove Priority",
   "button.keybindsgalore.save": "Save",
 
