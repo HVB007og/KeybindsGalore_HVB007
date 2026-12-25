@@ -1,0 +1,31 @@
+{
+  "minStdDev": 8,
+  "scenarios": [
+    {
+      "name": "real-key-opens-capture",
+      "kind": "await-key",
+      "description": "A real K key press from the operating system opens the key-capture screen.",
+      "expectKeys": ["text.keybindsgalore.press_any_key"]
+    },
+    {
+      "name": "conflict-inspector",
+      "kind": "inspector",
+      "description": "The Conflict Inspector lists conflicts with its title and hint.",
+      "expectKeys": ["title.keybindsgalore.inspector", "text.keybindsgalore.inspector.hint"]
+    },
+    {
+      "name": "pie-menu",
+      "kind": "pie",
+      "description": "The pie selector draws for a contested key and shows its conflicting actions.",
+      "expectKeys": [],
+      "expectText": ["Profiling Chart", "Hotbar Slot 1"]
+    },
+    {
+      "name": "list-menu",
+      "kind": "list",
+      "description": "The list selector draws for a contested key and shows its conflicting actions.",
+      "expectKeys": [],
+      "expectText": ["Profiling Chart", "Hotbar Slot 1"]
+    }
+  ]
+}
