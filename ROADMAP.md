@@ -359,6 +359,11 @@ This is where the mod stops being "a pie menu" and becomes a control centre.
 
 ### P1.5 Accessibility
 
+- [ ] **Measured by the harness (`stress-pie`, `stress-list` in `tools/scenarios.json`).** A synthetic
+      conflict with a long action name shows the problem directly. In the pie, the label runs past the
+      edge of the window. In the list, the text is wider than its row and is clipped at both window
+      edges. Short names pass. Decision needed: truncate with an ellipsis and a tooltip, shrink the
+      text, or switch to a radial list. Until that is decided, the stress steps fail on purpose.
 - [ ] **Overlapping long labels.** Labels are now clamped so they can never be cut off by
       the screen edge, which fixed the worst case. Remaining problem: with many conflicts
       and long action names, neighbouring labels collide, because the pie cannot grow.

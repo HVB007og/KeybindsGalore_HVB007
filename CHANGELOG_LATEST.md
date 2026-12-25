@@ -14,6 +14,10 @@
 
 ### Fixed
 
+- The Conflict Inspector showed each key as its raw internal name (`key.keyboard.1`) instead of the
+  key itself. It now shows the key's name, and `Unnamed key` for a key that has none.
+- Opening the pie or the list menu could crash the game if the key's conflicts were removed from the
+  table at that moment. Both menus now open with no actions instead of crashing.
 - The chat messages confirming a priority was set or removed showed raw translation keys such as
   `text.keybindsgalore.action_prioritized` instead of text. They now read normally. Found by the new
   translation-key test.

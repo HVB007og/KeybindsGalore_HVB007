@@ -41,7 +41,25 @@ attrib.exe -R ".\build\*" /S /D
 3. **Log scan**: fails on errors from this mod, mixin errors, or uncaught exceptions. Errors from
    Minecraft's own online services, which fail while offline, are listed as information only.
 
-Each screenshot is checked two ways:
+Scenario kinds:
+
+- `inspector`, `pie`, `list`: one screen. Pie and list use the first real conflicting key.
+- `sweep-pie`, `sweep-list`: one screen per real conflicting key, up to `limit`. These cover every key
+  that the current game actually has in conflict.
+- `stress-pie`, `stress-list`: one screen per **synthetic** conflict, up to `limit`. Each has 2 to 8
+  actions, and some have very long names. A synthetic conflict is added to the live conflict table just
+  before its screen opens and removed as soon as the screen closes, so it does not persist or get saved.
+  These exist to find layout problems that a stock install never shows.
+- `await-key`: waits for a real key press to open the key-capture screen.
+
+A step that throws is recorded as FAIL and the run continues. The game log scan then fails on the logged
+error, so a crash is still reported.
+
+Each screenshot is checked three ways:
+
+- **Every action label the key should show.** The harness writes the labels to
+  `run/keybindsgalore-dev-scenarios.manifest`. Each label must be found on screen.
+- **No raw translation key.** The text `keybindsgalore` must not appear on screen.
 
 - **Text.** Windows OCR reads the screenshot. The expected text comes from `en_us.json` (`expectKeys`)
   or is written literally for vanilla labels (`expectText`). A phrase matches when some run of OCR words
@@ -81,6 +99,9 @@ Exit code 0 means every stage passed. Anything else means read `build/verify/rep
 - **Text is a proxy.** A screen can show the right words and still be laid out wrongly. The pixel check
   catches only blank frames.
 - **World needed.** The mod ignores K while any screen is open, so the key step needs a loaded world.
+- **Stress steps fail on purpose** while long action names overflow. `verify.ps1` therefore exits 1 until
+  the overflow decision in `ROADMAP.md` (P1.5) is made and implemented. Read the report: the real-key,
+  inspector, and sweep steps are the ones that must pass.
 - **OCR accuracy** is good for large UI text and weaker for small or rotated labels, such as the pie
   wedge labels. Keep pie expectations to text that reads reliably.
 
